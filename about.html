@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsitektur — Portal Beasiswa ZKP</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232d4f8f'/%3E%3Cpath d='M50 20L28 30v18c0 14 9.5 27 22 32 12.5-5 22-18 22-32V30L50 20z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M35 32l15 0 0 12-15 0z' fill='%23fff'/%3E%3Cpath d='M26 56l-6-6 3-3 3 3 9-9 3 3-12 12z' fill='%23fff'/%3E%3C/svg%3E">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+        :root{
+            --bg: #eef4ff;
+            --surface: rgba(255,255,255,0.88);
+            --surface-border: rgba(83,112,184,0.16);
+            --text: #15254f;
+            --text-soft: #516a9f;
+            --text-faint: #8b96b8;
+            --primary: #2d4f8f;
+            --primary-deep: #16294f;
+            --primary-glow: rgba(45,79,143,0.18);
+            --accent: #f4b942;
+            --accent-soft: rgba(244,185,66,0.14);
+            --success: #2f7f5b;
+            --success-bg: rgba(47,127,91,0.14);
+            --code-bg: rgba(21,37,79,0.05);
+            --shadow: 0 20px 50px -16px rgba(21,37,79,0.12);
+            --swal-bg: #ffffff;
+        }
+
+        [data-theme="dark"]{
+            --bg: #0f1630;
+            --surface: rgba(18,26,52,0.72);
+            --surface-border: rgba(93,126,211,0.14);
+            --text: #e7efff;
+            --text-soft: #9eb2d8;
+            --text-faint: #5f7094;
+            --primary: #4a6acc;
+            --primary-deep: #2a3f7a;
+            --primary-glow: rgba(74,106,204,0.16);
+            --accent: #f6c86f;
+            --accent-soft: rgba(246,200,111,0.12);
+            --success: #5dc08f;
+            --success-bg: rgba(93,192,143,0.12);
+            --code-bg: rgba(231,238,255,0.05);
+            --shadow: 0 20px 50px -16px rgba(0,0,0,0.35);
+            --swal-bg: #161d40;
+        }
+
+        html{font-size:15px;scroll-behavior:smooth}
+        body{
+            font-family:'Inter',system-ui,-apple-system,sans-serif;
+            background:var(--bg);color:var(--text);
+            min-height:100vh;position:relative;overflow-x:hidden;
+            transition:background .5s ease,color .3s ease;
+        }
+        body::before{
+            content:'';position:fixed;width:min(50vw,400px);height:min(50vw,400px);
+            border-radius:50%;pointer-events:none;z-index:0;
+            background:radial-gradient(circle at 30% 30%,var(--primary-glow),transparent 70%);
+            top:-12%;right:-8%;animation:f 22s ease-in-out infinite alternate;
+        }
+        @keyframes f{0%{transform:translate(0,0)scale(1)}50%{transform:translate(30px,-30px)scale(1.08)}100%{transform:translate(-20px,20px)scale(.95)}}
+
+        .nav{
+            position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;
+            padding:clamp(12px,2vw,20px) clamp(16px,3vw,40px);gap:8px;flex-wrap:wrap;
+        }
+        .nav-end{display:flex;align-items:center;gap:6px}
+        .nav-brand{font-size:.8rem;font-weight:600;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:8px}
+        .nav-brand i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--primary-deep));color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;box-shadow:0 4px 12px var(--primary-glow)}
+        .nav-btn{font-size:.72rem;color:var(--text-soft);text-decoration:none;padding:6px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--surface-border);transition:all .3s ease;display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit}
+        .nav-btn:hover{color:var(--primary);border-color:var(--primary)}
+        .nav-btn i{transition:transform .4s ease}
+        .nav-btn:hover i{transform:scale(1.15)}
+
+        .main-wrap{
+            position:relative;z-index:2;
+            max-width:960px;margin:0 auto;
+            padding:clamp(12px,2vw,24px) clamp(16px,3vw,40px) clamp(32px,4vw,56px);
+        }
+
+        .hero-card{
+            background:var(--surface);backdrop-filter:blur(20px) saturate(1.2);
+            -webkit-backdrop-filter:blur(20px) saturate(1.2);
+            border-radius:24px;border:1px solid var(--surface-border);
+            box-shadow:var(--shadow);padding:clamp(24px,3.5vw,40px);
+            margin-bottom:clamp(16px,2.5vw,24px);
+            position:relative;overflow:hidden;
+        }
+        .hero-card::before{
+            content:'';position:absolute;top:-1px;left:24px;right:24px;height:2px;
+            background:linear-gradient(90deg,transparent,var(--primary),var(--accent),transparent);
+        }
+        .hero-card h1{
+            font-size:clamp(1.4rem,3vw,2rem);font-weight:700;letter-spacing:-0.03em;margin-bottom:6px;
+        }
+        .hero-card h1 i{color:var(--primary);margin-right:8px}
+        .hero-card .sub{font-size:clamp(.8rem,1.3vw,.88rem);color:var(--text-soft);line-height:1.6}
+        .badge-group{display:flex;gap:6px;flex-wrap:wrap;margin-top:clamp(12px,1.5vw,18px)}
+        .badge{display:inline-flex;align-items:center;gap:4px;font-size:.68rem;font-weight:500;padding:5px 12px;border-radius:16px;background:var(--primary-glow);color:var(--primary)}
+
+        .section{background:var(--surface);backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);border-radius:20px;border:1px solid var(--surface-border);box-shadow:0 8px 24px -8px rgba(42,39,34,0.04);padding:clamp(20px,2.8vw,32px);margin-bottom:clamp(14px,2vw,20px);transition:all .3s}
+        .section:hover{box-shadow:var(--shadow)}
+        .s-title{display:flex;align-items:center;gap:8px;font-size:clamp(1rem,1.8vw,1.15rem);font-weight:600;margin-bottom:clamp(12px,1.5vw,18px)}
+        .s-title i{color:var(--primary);font-size:1.1em}
+        .s-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--surface-border),transparent)}
+
+        .section p{font-size:clamp(.8rem,1.3vw,.86rem);line-height:1.65;color:var(--text-soft);margin-bottom:10px}
+        .section p:last-child{margin-bottom:0}
+        .section strong{color:var(--text);font-weight:600}
+        .section code{font-family:'JetBrains Mono','SF Mono',monospace;font-size:.78rem;padding:2px 7px;border-radius:5px;background:var(--code-bg);color:var(--primary)}
+
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.8vw,20px);margin:clamp(12px,1.5vw,18px) 0}
+        .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(10px,1.5vw,16px);margin:clamp(12px,1.5vw,18px) 0}
+        @media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+        .card{
+            background:var(--code-bg);border:1px solid var(--surface-border);border-radius:14px;
+            padding:clamp(14px,1.8vw,22px);position:relative;overflow:hidden;
+        }
+        .card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(180deg,var(--primary),var(--accent));border-radius:0 2px 2px 0}
+        .card .ci{width:34px;height:34px;border-radius:10px;background:var(--primary-glow);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-bottom:8px}
+        .card h4{font-size:.85rem;font-weight:600;margin-bottom:4px}
+        .card p{font-size:.75rem;color:var(--text-soft);line-height:1.55;margin-bottom:0}
+
+        .fn-table{
+            margin:12px 0;border-collapse:collapse;width:100%;
+            font-size:.78rem;
+        }
+        .fn-table th{text-align:left;padding:8px 12px;font-weight:600;color:var(--text);border-bottom:2px solid var(--primary);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px}
+        .fn-table td{padding:8px 12px;border-bottom:1px solid var(--surface-border);color:var(--text-soft);vertical-align:top}
+        .fn-table tr:hover td{background:var(--code-bg)}
+        .fn-table td:first-child{font-family:'JetBrains Mono','SF Mono',monospace;font-size:.72rem;color:var(--primary);font-weight:500;white-space:nowrap}
+        .fn-table td:nth-child(2){color:var(--text);font-weight:500}
+        .fn-table td:nth-child(3){font-size:.72rem}
+
+        .timeline{position:relative;padding-left:24px;margin:12px 0}
+        .timeline::before{content:'';position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:linear-gradient(180deg,var(--primary),var(--accent));border-radius:2px}
+        .tl-item{position:relative;padding:clamp(6px,.8vw,10px) 0 clamp(6px,.8vw,10px) 16px}
+        .tl-item::before{content:'';position:absolute;left:-20px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--primary);border:2px solid var(--surface)}
+        .tl-item:nth-child(2n)::before{background:var(--accent)}
+        .tl-item .tl-num{font-size:.65rem;font-weight:600;color:var(--text-soft);display:block;margin-bottom:2px}
+        .tl-item .tl-txt{font-size:.82rem;color:var(--text);font-weight:500}
+        .tl-item .tl-desc{font-size:.72rem;color:var(--text-soft);line-height:1.4}
+
+        .foot{text-align:center;font-size:.65rem;color:var(--text-soft);padding:16px 0 8px;opacity:.5}
+
+        @media(max-width:480px){
+            .hero-card{border-radius:18px;padding:18px}
+            .section{border-radius:16px;padding:16px}
+            .fn-table td,.fn-table th{padding:6px 8px;font-size:.72rem}
+            .fn-table td:first-child{font-size:.68rem;white-space:normal;word-break:break-all}
+        }
+        @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <a href="index.html" class="nav-brand"><i class="fas fa-graduation-cap"></i> Beasiswa Ku</a>
+        <div class="nav-end">
+            <a href="index.html" class="nav-btn"><i class="fas fa-arrow-left"></i> Kembali</a>
+            <button class="nav-btn" onclick="t()" id="tt"><i class="fas fa-moon"></i></button>
+        </div>
+    </nav>
+
+    <div class="main-wrap">
+        <div class="hero-card">
+            <h1><i class="fas fa-cubes"></i> Arsitektur Smart Contract</h1>
+            <p class="sub">Dua kontrak pintar Solidity yang menjadi fondasi sistem pengajuan beasiswa mahasiswa berbasis <strong>Zero-Knowledge Proof</strong> dan <strong>Merkle Tree</strong> di jaringan Ethereum Sepolia.</p>
+            <div class="badge-group">
+                <span class="badge"><i class="fab fa-ethereum"></i> Solidity ^0.8.20</span>
+                <span class="badge"><i class="fas fa-shield-halved"></i> Groth16</span>
+                <span class="badge"><i class="fas fa-tree"></i> Merkle Root</span>
+                <span class="badge"><i class="fas fa-file-contract"></i> ZMC Framework</span>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-diagram-project"></i> Ringkasan Arsitektur</div>
+            <p>Sistem terdiri dari <strong>dua smart contract</strong> yang saling terhubung:</p>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="ci"><i class="fas fa-graduation-cap"></i></div>
+                    <h4>BeasiswaMerkleVerifier</h4>
+                    <p><code>Groth16Verifier</code> — Mock verifier untuk simulasi pembuktian ZKP. Digunakan untuk memvalidasi bahwa mahasiswa memenuhi kriteria beasiswa tanpa mengungkap data asli. Di lingkungan production, fungsi ini berisi kalkulasi <strong>pairing kriptografi</strong> yang kompleks.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-file-invoice"></i></div>
+                    <h4>BeasiswaMerkleZKP</h4>
+                    <p>Kontrak utama yang mengelola seluruh logika pengajuan beasiswa: <strong>Merkle Root</strong> data mahasiswa, <strong>verifikasi ZKP</strong>, pencatatan semester pengajuan, <strong>blacklist</strong> fraud, dan event transparansi. Mengimpor <code>Groth16Verifier</code> untuk verifikasi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-graduation-cap"></i> Kontrak #1 — BeasiswaMerkleVerifier (Groth16Verifier)</div>
+            <p><code>contract Groth16Verifier</code> adalah <strong>mock verifier</strong> yang mensimulasikan verifikasi bukti <strong>Groth16 ZK-SNARK</strong>. Di tahap pengembangan, ia mengembalikan <code>true</code> selama input publik tidak bernilai nol. Kelak di production, fungsi <code>verifyProof</code> akan menjalankan algoritma <strong>pairing-based cryptography</strong> (ecc pairing) untuk memvalidasi proof tanpa mengetahui data rahasia mahasiswa.</p>
+
+            <table class="fn-table">
+                <tr><th>Fungsi</th><th>Deskripsi</th><th>Detail</th></tr>
+                <tr><td>verifyProof(a,b,c,pubSignals)</td><td>Verifikasi bukti ZK</td><td>Menerima 4 parameter kriptografi (a, b, c, pubSignals). Mengembalikan <code>true</code> jika proof valid. Dalam mock, dicek <code>pubSignals[0] != 0</code></td></tr>
+            </table>
+            <p>Parameter <code>a</code>, <code>b</code>, <code>c</code> adalah <strong>komponen proof Groth16</strong> — titik-titik kurva elliptik yang membuktikan bahwa pemohon mengetahui <em>witness</em> rahasia (data identitas) tanpa mengungkapkannya. Parameter <code>pubSignals</code> adalah <strong>input publik</strong> yang berisi informasi yang boleh diketahui publik (misal: kesesuaian dengan Merkle Root).</p>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-file-invoice"></i> Kontrak #2 — BeasiswaMerkleZKP</div>
+            <p>Kontrak utama yang mengelola seluruh siklus pengajuan beasiswa. Terinspirasi dari arsitektur <strong>ZMC-Framework</strong> untuk distribusi beasiswa mahasiswa. Berikut rincian seluruh komponennya:</p>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="ci"><i class="fas fa-database"></i></div>
+                    <h4>State Variables</h4>
+                    <p><code>currentMerkleRoot</code> — Root Merkle Tree data mahasiswa penerima beasiswa. Diupdate berkala oleh admin.<br><code>admin</code> — Alamat otoritas Departemen Akademik.<br><code>nominalBansos</code> — Rp 7.500.000 per pengajuan beasiswa mahasiswa.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-map"></i></div>
+                    <h4>Mappings</h4>
+                    <p><code>lastClaimedPeriod</code> — Melacak semester pengajuan terakhir tiap hash anonim mahasiswa. Format semester 1-8.<br><code>blacklistedHash</code> — Daftar hash yang diblokir karena fraud atau pelanggaran.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-bell"></i></div>
+                    <h4>Events</h4>
+                    <p><code>BansosDisbursed</code> — Dicatat setiap mahasiswa berhasil mengajukan beasiswa dengan verifikasi ZKP.<br><code>MerkleRootUpdated</code> — Saat root data mahasiswa penerima beasiswa diperbarui.<br><code>HashBlacklisted</code> — Saat hash identitas mahasiswa diblokir atau dibuka.</p>
+                </div>
+            </div>
+
+            <table class="fn-table" style="margin-top:8px">
+                <tr><th>Fungsi</th><th>Deskripsi</th><th>Detail</th></tr>
+                <tr><td>constructor(verifierAddr)</td><td>Inisialisasi kontrak</td><td>Menyimpan <code>admin = msg.sender</code> (deployer) dan alamat <code>Groth16Verifier</code></td></tr>
+                <tr><td>updateDTKSRoot(newRoot)</td><td>Update Merkle Root data mahasiswa</td><td>Hanya admin. Root baru mencakup data mahasiswa penerima beasiswa terbaru. Emit <code>MerkleRootUpdated</code></td></tr>
+                <tr><td>setBlacklistStatus(hash, status)</td><td>Blokir / buka blokir hash</td><td>Hanya admin. Mencegah fraud dengan memblokir hash yang terindikasi kecurangan</td></tr>
+                <tr><td>claimBansos(hash, period, a, b, c, input)</td><td>Ajukan beasiswa dengan bukti ZKP</td><td>Validasi: cek blacklist, cek semester belum pernah ajukan, verifikasi ZKP, catat semester pengajuan. Emit <code>BansosDisbursed</code></td></tr>
+            </table>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-random"></i> Alur Pemanggilan Fungsi — <code>claimBansos</code></div>
+            <p>Berikut urutan logika yang dijalankan setiap kali mahasiswa mengajukan beasiswa melalui smart contract:</p>
+            <div class="timeline">
+                <div class="tl-item">
+                    <span class="tl-num">Langkah 1</span>
+                    <div class="tl-txt"><i class="fas fa-ban" style="color:var(--accent);margin-right:4px"></i> Cek Blacklist</div>
+                    <div class="tl-desc">Memastikan hash identitas mahasiswa <strong>tidak masuk daftar hitam</strong>. Jika diblokir, transaksi gagal dengan pesan <code>"identitas ditangguhkan"</code>.</div>
+                </div>
+                <div class="tl-item">
+                    <span class="tl-num">Langkah 2</span>
+                    <div class="tl-txt"><i class="fas fa-calendar-check" style="color:var(--primary);margin-right:4px"></i> Cek Semester</div>
+                    <div class="tl-desc">Memeriksa apakah mahasiswa <strong>sudah pernah ajukan</strong> di semester yang sama (<code>lastClaimedPeriod &lt; _currentPeriod</code>). Mencegah pengajuan ganda.</div>
+                </div>
+                <div class="tl-item">
+                    <span class="tl-num">Langkah 3</span>
+                    <div class="tl-txt"><i class="fas fa-flask" style="color:var(--accent);margin-right:4px"></i> Verifikasi ZKP</div>
+                    <div class="tl-desc">Memanggil <code>Groth16Verifier.verifyProof(a,b,c,input)</code> untuk memvalidasi bahwa mahasiswa <strong>memenuhi kriteria beasiswa</strong> tanpa membuka data asli. Di mock, valid jika <code>input[0] != 0</code>.</div>
+                </div>
+                <div class="tl-item">
+                    <span class="tl-num">Langkah 4</span>
+                    <div class="tl-txt"><i class="fas fa-save" style="color:var(--primary);margin-right:4px"></i> Catat Semester</div>
+                    <div class="tl-desc">Menyimpan <code>lastClaimedPeriod[_userHash] = _currentPeriod</code> ke blockchain. Menandai hash ini sudah ajukan beasiswa.</div>
+                </div>
+                <div class="tl-item">
+                    <span class="tl-num">Langkah 5</span>
+                    <div class="tl-txt"><i class="fas fa-bullhorn" style="color:var(--success);margin-right:4px"></i> Emit Event</div>
+                    <div class="tl-desc">Mencatat <code>BansosDisbursed(userHash, nominal, period, timestamp)</code> untuk transparansi publik di Etherscan.</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-tree"></i> Merkle Tree &amp; Database Mahasiswa</div>
+            <p><strong>Database Mahasiswa Penerima Beasiswa</strong> dari Departemen Akademik merupakan sumber data mahasiswa yang berhak menerima beasiswa. Data ini dirangkum dalam bentuk <strong>Merkle Tree</strong> — struktur pohon kriptografi di mana setiap leaf adalah hash identitas mahasiswa, dan root-nya disimpan di <code>currentMerkleRoot</code>.</p>
+            <div class="grid-2">
+                <div class="card">
+                    <div class="ci"><i class="fas fa-arrows-spin"></i></div>
+                    <h4>Update Berkala</h4>
+                    <p>Admin (Departemen Akademik) memanggil <code>updateDTKSRoot(newRoot)</code> setiap kali data mahasiswa diperbarui. Root lama dan baru dicatat melalui event <code>MerkleRootUpdated</code> untuk audit trail.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-fingerprint"></i></div>
+                    <h4>Verifikasi Keanggotaan</h4>
+                    <p>Saat mahasiswa ajukan beasiswa, ZKP membuktikan bahwa hash mereka adalah <strong>salah satu leaf</strong> di Merkle Tree yang valid, tanpa mengungkap leaf mana. Ini memastikan hanya mahasiswa penerima beasiswa yang bisa mengajukan.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-shield-halved"></i> Keamanan &amp; Privasi (UU PDP)</div>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="ci"><i class="fas fa-lock"></i></div>
+                    <h4>Hash Anonim</h4>
+                    <p>Identitas mahasiswa disimpan sebagai <code>bytes32</code> hash (SHA-256). Tidak ada NIM, nama, atau program studi yang tersimpan di blockchain. Sesuai <strong>UU PDP</strong>.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-user-secret"></i></div>
+                    <h4>Zero-Knowledge</h4>
+                    <p>ZKP membuktikan kelayakan mahasiswa tanpa mengungkap data itu sendiri. Admin tidak pernah tahu NIM asli di balik hash yang ajukan.</p>
+                </div>
+                <div class="card">
+                    <div class="ci"><i class="fas fa-ban"></i></div>
+                    <h4>Anti-Fraud</h4>
+                    <p>Dua lapis perlindungan: <strong>blacklist</strong> untuk hash terindikasi fraud, dan <strong>semester check</strong> mencegah pengajuan ganda di semester yang sama.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="s-title"><i class="fas fa-link"></i> Interaksi dengan Frontend</div>
+            <p>Aplikasi web memanggil kontrak melalui <strong>ethers.js</strong> dengan ABI yang mengekspos tiga fungsi:</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+                <span class="badge" style="font-size:.75rem;padding:6px 14px;"><code>claimBansos(hash, period, a, b, c, input)</code></span>
+                <span class="badge" style="font-size:.75rem;padding:6px 14px;"><code>nominalBansos() → uint256</code></span>
+                <span class="badge" style="font-size:.75rem;padding:6px 14px;"><code>lastClaimedPeriod(hash) → uint256</code></span>
+            </div>
+            <p style="margin-top:12px">Hash dibuat di <strong>browser</strong> menggunakan Web Crypto API (SHA-256) dari gabungan NIM + Nama + Program Studi. Data asli tidak pernah dikirim ke server atau blockchain — hanya hash dan proof ZKP yang dikirim ke smart contract.</p>
+        </div>
+
+        <div class="foot">Berdasarkan analisis kode kontrak <code>contract/BansosMerkleZKP.sol</code> dan <code>contract/IdentityMerkleVerifier.sol</code></div>
+    </div>
+
+    <script>
+        function t(){
+            const h=document.documentElement;
+            const i=document.querySelector("#tt i");
+            if(h.getAttribute("data-theme")==="dark"){
+                h.removeAttribute("data-theme");i.className="fas fa-moon";
+                localStorage.setItem("theme","light");
+            }else{
+                h.setAttribute("data-theme","dark");i.className="fas fa-sun";
+                localStorage.setItem("theme","dark");
+            }
+        }
+        (function(){
+            const s=localStorage.getItem("theme");const i=document.querySelector("#tt i");
+            if(s==="dark"){document.documentElement.setAttribute("data-theme","dark");if(i)i.className="fas fa-sun"}
+            else if(i)i.className="fas fa-moon";
+        })();
+    </script>
+</body>
+</html>
